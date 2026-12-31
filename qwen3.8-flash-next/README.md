@@ -23,7 +23,7 @@ E2E 为 AISBench 直接测量的单条请求端到端延迟 (E2EL) 的几何平�
 
 启动脚本: `serve_qwen3.8-flash-next_w8a8_tp8_port6004_nopc.sh`
 
-相对 t12 的唯一改动: `--enable-prefix-caching` 改为 `--no-enable-prefix-caching`。没有传入 `--block-size`，引擎在关闭前缀缓存后自动选择 block_size=512。
+相对 t12 的唯一改动: `--enable-prefix-caching` 改为 `--no-enable-prefix-caching`。没有传入 `--block-size`；KV 缓存的块大小 (注意力页 512 token、索引器块 128 token) 由引擎根据模型自动设置，t12 上也是如此。
 
 ### 原因
 
@@ -60,7 +60,7 @@ E2E 为 AISBench 直接测量的单条请求端到端延迟 (E2EL) 的几何平�
 
 ### 精度
 
-在 nopc 配置上做了一组长输入问答 (18 道算术、16 道常识、32 道从约 1200~3500 token 的文本中查找信息)，66 道全部答对。尚未在 t12 配置上做同样的对照测试。
+在 nopc 和 t12 两种配置上分别做了同一组长输入问答 (18 道算术、16 道常识、32 道从约 1200~3500 token 的文本中查找信息)，共 66 道。两种配置的回答逐题一致: 65 道按自动核对规则判定为正确，另外 1 道 ("巴西的首都") 两种配置都回答 `Brasília`，与标准答案 `Brasilia` 仅差重音符号。在这组题目上，关闭前缀缓存没有造成精度差异。这是一组抽样测试，不是完整的精度评测。
 
 ### 代价
 
